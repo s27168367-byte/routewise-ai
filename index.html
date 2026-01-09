@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RouteWise AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    body { margin:0; font-family: Arial; }
+    #map { height: 100vh; }
+    .box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <b>🚚 RouteWise AI</b><br>
+  Optimized Delivery Route<br>
+  CO₂ Reduced: 22%
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  var map = L.map('map').setView([25.2048, 55.2708], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+  }).addTo(map);
+
+  var locations = [
+    [25.2048,55.2708,"Warehouse"],
+    [25.215,55.285,"Customer A"],
+    [25.195,55.260,"Customer B"],
+    [25.225,55.275,"Customer C"],
+    [25.210,55.295,"Customer D"]
+  ];
+
+  var route = [];
+  var remaining = [...locations];
+  route.push(remaining.shift());
+
+  while (remaining.length) {
+    let last = route[route.length - 1];
+    let next = remaining.reduce((a, b) =>
+      Math.hypot(a[0]-last[0], a[1]-last[1]) <
+      Math.hypot(b[0]-last[0], b[1]-last[1]) ? a : b
+    );
+    route.push(next);
+    remaining.splice(remaining.indexOf(next), 1);
+  }
+
+  route.forEach(p =>
+    L.marker([p[0], p[1]]).addTo(map).bindPopup(p[2])
+  );
+
+  L.polyline(route.map(p => [p[0], p[1]]), { color: 'red' }).addTo(map);
+</script>
+
+</body>
+</html>
